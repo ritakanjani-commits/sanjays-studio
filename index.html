@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sanjay’s Studio — Event Gallery</title>
+  <title>Sanjay’s Studio — Kamlesh Di Wedding</title>
   <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
     :root {
@@ -40,6 +40,12 @@
       letter-spacing: 0.4px;
       color: var(--gold);
     }
+    .event-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 6px;
+    }
     .sub {
       font-size: 0.88rem;
       color: var(--muted);
@@ -54,7 +60,7 @@
     }
     .pin-box {
       text-align: center;
-      margin-top: 28px;
+      margin-top: 24px;
     }
     input[type="text"], input[type="password"] {
       width: 100%;
@@ -208,6 +214,7 @@
   <div class="wrap">
     <header>
       <div class="brand">Sanjay’s Studio</div>
+      <div class="event-name">Kamlesh Di Wedding</div>
       <div class="sub">Private Event Gallery &amp; AI Face Scan</div>
     </header>
 
@@ -215,7 +222,7 @@
     <section id="pinGate" class="card pin-box">
       <div class="pill">Private Access</div>
       <h2 style="margin: 12px 0 6px; font-size: 1.2rem;">Enter Event PIN</h2>
-      <div class="sub">Enter the event PIN shared by Sanjay’s Studio</div>
+      <div class="sub">Enter the PIN for Kamlesh Di Wedding</div>
       <input id="pinInput" type="text" placeholder="PIN" autocomplete="off" />
       <button id="unlockBtn" class="btn">Unlock Gallery</button>
       <div id="pinErr" class="status err hidden">Incorrect PIN. Please try again.</div>
@@ -305,11 +312,10 @@
 
     let modelsReady = false;
     let db = null;
-    let galleryPhotos = []; // { id, name, dataUrl, descriptors: number[][] }
+    let galleryPhotos = [];
 
     const $ = (id) => document.getElementById(id);
 
-    // IndexedDB helpers
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -351,7 +357,6 @@
       });
     }
 
-    // Load pre-published manifest if present
     async function loadPublishedManifest() {
       try {
         const res = await fetch("gallery.json?_=" + Date.now());
@@ -558,7 +563,6 @@
       $("uploadStatus").className = "status ok";
     }
 
-    // Unlock flow
     function tryUnlock() {
       const val = ($("pinInput").value || "").trim().toUpperCase();
       if (val === EVENT_PIN) {
