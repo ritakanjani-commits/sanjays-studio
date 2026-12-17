@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sanjay’s Studio — Event Gallery</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --card: #15151b;
+      --border: #272732;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --ok: #2ecc71;
+      --err: #ff5c5c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      text-align: center;
+      padding: 14px 0 22px;
+    }
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+    }
+    .sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .pin-box {
+      text-align: center;
+      margin-top: 28px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0e0e13;
+      color: var(--text);
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin: 14px 0;
+    }
+    input:focus { border-color: var(--gold); }
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+    .btn-ghost {
+      background: #1d1d26;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .hidden { display: none !important; }
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      background: #0f0f14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-meta {
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .dl-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .selfie-preview {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      margin: 12px auto 4px;
+      display: block;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Sanjay’s Studio</div>
+      <div class="sub">Private Event Gallery &amp; AI Face Scan</div>
+    </header>
+
+    <!-- PIN Gate -->
+    <section id="pinGate" class="card pin-box">
+      <div class="pill">Private Access</div>
+      <h2 style="margin: 12px 0 6px; font-size: 1.2rem;">Enter Event PIN</h2>
+      <div class="sub">Enter the event PIN shared by Sanjay’s Studio</div>
+      <input id="pinInput" type="text" placeholder="PIN" autocomplete="off" />
+      <button id="unlockBtn" class="btn">Unlock Gallery</button>
+      <div id="pinErr" class="status err hidden">Incorrect PIN. Please try again.</div>
+    </section>
+
+    <!-- Main App -->
+    <main id="appMain" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="guest">Find My Photos</button>
+        <button class="tab" data-tab="admin">Upload / Admin</button>
+      </div>
+
+      <!-- Guest Tab -->
+      <section id="tab-guest">
+        <div class="card">
+          <div class="stats">
+            <span>Photos Ready: <strong id="guestPhotoCount" style="color:var(--text)">0</strong></span>
+            <span>Faces Indexed: <strong id="guestFaceCount" style="color:var(--text)">0</strong></span>
+          </div>
+          <div style="text-align:center;">
+            <h3 style="margin: 0 0 6px; font-size: 1.08rem;">Scan Your Selfie</h3>
+            <div class="sub" style="margin-bottom: 14px;">Take a quick selfie or pick a photo to find all your pictures automatically.</div>
+            <img id="selfiePreview" class="selfie-preview hidden" alt="Your selfie" />
+            <div class="row-2">
+              <label class="btn" style="margin:0;">
+                Take Selfie
+                <input id="selfieCamInput" type="file" accept="image/*" capture="user" class="hidden" />
+              </label>
+              <label class="btn btn-outline" style="margin:0;">
+                From Gallery
+                <input id="selfieFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div id="scanStatus" class="status">Loading AI face scanner...</div>
+          </div>
+        </div>
+
+        <div id="matchCard" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:1.05rem;">Your Matching Photos</h3>
+            <span id="matchBadge" class="pill">0 found</span>
+          </div>
+          <div id="matchGrid" class="grid"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:1.02rem;">All Event Photos</h3>
+            <button id="toggleAllBtn" class="dl-btn" style="background:#23232e; color:#f5f5f7;">Show</button>
+          </div>
+          <div id="allEmptyMsg" class="status">No photos added yet. Open Upload / Admin to add photos from your phone.</div>
+          <div id="allGrid" class="grid hidden"></div>
+        </div>
+      </section>
+
+      <!-- Admin Tab -->
+      <section id="tab-admin" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:1.08rem;">Mobile Photo Upload</h3>
+          <div class="sub" style="margin-bottom:14px;">
+            Select photos from your phone gallery. Faces are scanned automatically on your mobile.
+          </div>
+          <label class="btn">
+            Select Photos from Phone
+            <input id="adminUploadInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <div id="uploadStatus" class="status">Ready to upload and index faces.</div>
+          <button id="clearBtn" class="btn btn-ghost" style="margin-top:12px;">Clear Local Photos</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:1.02rem;">Share With Guests (Google Drive)</h3>
+          <div class="sub" style="text-align:left; line-height:1.5;">
+            Photos uploaded directly above stay on this phone for quick testing.<br/><br/>
+            To make an entire wedding or event folder live for all guests on any phone, upload your photos to a Google Drive folder (set to Anyone with the link) and send the link to your assistant on WhatsApp.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const EVENT_PIN = "S1919";
+    const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
+    const DB_NAME = "SanjaysStudioDB";
+    const STORE_NAME = "photos";
+
+    let modelsReady = false;
+    let db = null;
+    let galleryPhotos = []; // { id, name, dataUrl, descriptors: number[][] }
+
+    const $ = (id) => document.getElementById(id);
+
+    // IndexedDB helpers
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_NAME)) {
+            d.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function loadAllPhotosFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function savePhotoToDB(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function clearPhotosDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // Load pre-published manifest if present
+    async function loadPublishedManifest() {
+      try {
+        const res = await fetch("gallery.json?_=" + Date.now());
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.photos) ? data.photos : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function refreshGallery() {
+      const localPhotos = db ? await loadAllPhotosFromDB() : [];
+      const published = await loadPublishedManifest();
+      galleryPhotos = [...published, ...localPhotos];
+      const totalFaces = galleryPhotos.reduce((acc, p) => acc + (p.descriptors ? p.descriptors.length : 0), 0);
+      $("guestPhotoCount").textContent = galleryPhotos.length;
+      $("guestFaceCount").textContent = totalFaces;
+      $("allEmptyMsg").classList.toggle("hidden", galleryPhotos.length > 0);
+      renderAllGrid();
+    }
+
+    function renderAllGrid() {
+      const grid = $("allGrid");
+      grid.innerHTML = "";
+      galleryPhotos.forEach((p, idx) => {
+        const src = p.dataUrl || p.url;
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${src}" alt="Event photo ${idx + 1}" loading="lazy" />
+          <div class="photo-meta">
+            <span>${(p.descriptors || []).length} face(s)</span>
+            <a class="dl-btn" href="${src}" download="${p.name || ("photo-" + (idx + 1) + ".jpg")}">Download</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function initModels() {
+      try {
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        modelsReady = true;
+        $("scanStatus").textContent = "AI Face Scanner ready. Take a selfie or pick a photo.";
+        $("scanStatus").className = "status ok";
+      } catch (err) {
+        $("scanStatus").textContent = "Could not load AI models. Check internet connection and reload.";
+        $("scanStatus").className = "status err";
+      }
+    }
+
+    function fileToDataUrl(file, maxDim = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.9), img });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function euclidean(a, b) {
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        sum += d * d;
+      }
+      return Math.sqrt(sum);
+    }
+
+    async function handleSelfie(file) {
+      if (!file) return;
+      if (!modelsReady) {
+        $("scanStatus").textContent = "AI models are still loading, please wait a few seconds.";
+        $("scanStatus").className = "status err";
+        return;
+      }
+      if (galleryPhotos.length === 0) {
+        $("scanStatus").textContent = "No event photos indexed yet. Add photos in Upload / Admin first.";
+        $("scanStatus").className = "status err";
+        return;
+      }
+
+      $("scanStatus").textContent = "Scanning your selfie...";
+      $("scanStatus").className = "status";
+
+      const { dataUrl } = await fileToDataUrl(file, 900);
+      $("selfiePreview").src = dataUrl;
+      $("selfiePreview").classList.remove("hidden");
+
+      const imgEl = new Image();
+      imgEl.src = dataUrl;
+      await new Promise((r) => (imgEl.onload = r));
+
+      const det = await faceapi
+        .detectSingleFace(imgEl, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (!det) {
+        $("scanStatus").textContent = "No clear face detected in selfie. Try good lighting and face the camera.";
+        $("scanStatus").className = "status err";
+        return;
+      }
+
+      const queryDesc = Array.from(det.descriptor);
+      const matches = [];
+      for (const p of galleryPhotos) {
+        let bestDist = Infinity;
+        for (const d of (p.descriptors || [])) {
+          const dist = euclidean(queryDesc, d);
+          if (dist < bestDist) bestDist = dist;
+        }
+        if (bestDist <= 0.56) {
+          matches.push({ photo: p, dist: bestDist });
+        }
+      }
+
+      matches.sort((a, b) => a.dist - b.dist);
+      const matchGrid = $("matchGrid");
+      matchGrid.innerHTML = "";
+
+      if (matches.length === 0) {
+        $("matchCard").classList.add("hidden");
+        $("scanStatus").textContent = "No matching photos found in this gallery.";
+        $("scanStatus").className = "status";
+        return;
+      }
+
+      $("matchBadge").textContent = matches.length + " found";
+      $("matchCard").classList.remove("hidden");
+      $("scanStatus").textContent = `Found ${matches.length} matching photo(s)!`;
+      $("scanStatus").className = "status ok";
+
+      matches.forEach(({ photo, dist }, idx) => {
+        const src = photo.dataUrl || photo.url;
+        const pct = Math.max(50, Math.min(99, Math.round((1 - dist) * 100)));
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${src}" alt="Match ${idx + 1}" />
+          <div class="photo-meta">
+            <span>${pct}% match</span>
+            <a class="dl-btn" href="${src}" download="${photo.name || ("match-" + (idx + 1) + ".jpg")}">Download</a>
+          </div>
+        `;
+        matchGrid.appendChild(card);
+      });
+    }
+
+    async function handleAdminUpload(files) {
+      if (!files || files.length === 0) return;
+      if (!modelsReady) {
+        $("uploadStatus").textContent = "Wait a few seconds for AI models to finish loading, then try again.";
+        $("uploadStatus").className = "status err";
+        return;
+      }
+
+      let done = 0;
+      let totalFaces = 0;
+      for (const file of files) {
+        $("uploadStatus").textContent = `Processing ${done + 1} of ${files.length}: ${file.name}...`;
+        $("uploadStatus").className = "status";
+        const { dataUrl } = await fileToDataUrl(file, 1400);
+        const imgEl = new Image();
+        imgEl.src = dataUrl;
+        await new Promise((r) => (imgEl.onload = r));
+
+        const dets = await faceapi
+          .detectAllFaces(imgEl, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 }))
+          .withFaceLandmarks()
+          .withFaceDescriptors();
+
+        const descriptors = dets.map((d) => Array.from(d.descriptor));
+        totalFaces += descriptors.length;
+
+        await savePhotoToDB({
+          id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          name: file.name,
+          dataUrl,
+          descriptors
+        });
+        done++;
+      }
+
+      await refreshGallery();
+      $("uploadStatus").textContent = `Added ${done} photo(s) and indexed ${totalFaces} face(s). Switch to Find My Photos to test selfie scan!`;
+      $("uploadStatus").className = "status ok";
+    }
+
+    // Unlock flow
+    function tryUnlock() {
+      const val = ($("pinInput").value || "").trim().toUpperCase();
+      if (val === EVENT_PIN) {
+        sessionStorage.setItem("sanjay_studio_unlocked", "1");
+        $("pinGate").classList.add("hidden");
+        $("appMain").classList.remove("hidden");
+        $("pinErr").classList.add("hidden");
+        if (!modelsReady) initModels();
+      } else {
+        $("pinErr").classList.remove("hidden");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      db = await openDB();
+      await refreshGallery();
+
+      if (sessionStorage.getItem("sanjay_studio_unlocked") === "1") {
+        $("pinGate").classList.add("hidden");
+        $("appMain").classList.remove("hidden");
+        initModels();
+      }
+
+      $("unlockBtn").addEventListener("click", tryUnlock);
+      $("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.dataset.tab;
+          $("tab-guest").classList.toggle("hidden", tab !== "guest");
+          $("tab-admin").classList.toggle("hidden", tab !== "admin");
+        });
+      });
+
+      $("selfieCamInput").addEventListener("change", (e) => handleSelfie(e.target.files[0]));
+      $("selfieFileInput").addEventListener("change", (e) => handleSelfie(e.target.files[0]));
+      $("adminUploadInput").addEventListener("change", (e) => handleAdminUpload(e.target.files));
+
+      $("clearBtn").addEventListener("click", async () => {
+        await clearPhotosDB();
+        await refreshGallery();
+        $("matchCard").classList.add("hidden");
+        $("uploadStatus").textContent = "Local photos cleared.";
+        $("uploadStatus").className = "status";
+      });
+
+      $("toggleAllBtn").addEventListener("click", () => {
+        const isHidden = $("allGrid").classList.contains("hidden");
+        $("allGrid").classList.toggle("hidden", !isHidden);
+        $("toggleAllBtn").textContent = isHidden ? "Hide" : "Show";
+      });
+    });
+  </script>
+</body>
+</html>
